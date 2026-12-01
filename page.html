@@ -2,20 +2,112 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mage Extension</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="theme-init.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    .section { margin-bottom: 20px; }
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --fg: #17181c;
+      --muted: #5b6068;
+      --border: #dde0e5;
+      --input-bg: #ffffff;
+      --input-border: #c6cbd3;
+      --button-bg: #f7f8fa;
+      --button-border: #c6cbd3;
+      --button-fg: #17181c;
+      --accent: #2e7d32;
+      --danger: #c62828;
+      --surface: #ffffff;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 6px rgba(16, 24, 40, 0.05);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101014;
+      --fg: #ececf1;
+      --muted: #a2a2ad;
+      --border: #2c2c36;
+      --input-bg: #191920;
+      --input-border: #3d3d49;
+      --button-bg: #232330;
+      --button-border: #3d3d49;
+      --button-fg: #f2f2f6;
+      --accent: #66bb6a;
+      --danger: #ef5350;
+      --surface: #18181e;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    html { background: var(--bg); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0 auto;
+      padding: 36px 24px 60px;
+      max-width: 920px;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+    }
+    .pageHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brandIcon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: block;
+      flex: 0 0 auto;
+      box-shadow: var(--shadow);
+    }
+    .pageHeader h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .headerActions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .headerActions button {
+      flex: 0 0 auto;
+      margin: 0;
+      white-space: nowrap;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .section {
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
     .row { display: flex; gap: 8px; align-items: center; }
+    .row.wrap { flex-wrap: wrap; }
     .row select { flex: 1; }
     .row button { flex: 0; }
     .iconButton {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       padding: 0;
-      border: 1px solid #888;
-      background: #c00;
-      border-radius: 4px;
+      border: 1px solid transparent;
+      background: var(--danger);
+      border-radius: 6px;
       color: #fff;
       cursor: pointer;
       display: inline-flex;
@@ -27,13 +119,105 @@
       height: 18px;
       display: block;
     }
-    textarea { width: 100%; height: 100px; }
-    select, input { width: 100%; }
-    button { margin: 5px; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--input-bg);
+      color: var(--fg);
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font: inherit;
+    }
+    textarea { height: 104px; resize: vertical; }
+    button {
+      margin: 6px 6px 6px 0;
+      padding: 7px 11px;
+      background: var(--button-bg);
+      color: var(--button-fg);
+      border: 1px solid var(--button-border);
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(0.95); }
+    html[data-theme="dark"] button:hover { filter: brightness(1.15); }
+    input:focus-visible, select:focus-visible, textarea:focus-visible,
+    button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    label { display: block; margin: 10px 0 4px; font-size: 0.92rem; font-weight: 600; }
+    .hint { color: var(--muted); font-size: 0.9em; line-height: 1.5; margin: 4px 0 10px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 380px;
+      padding: 11px 15px;
+      border-radius: 8px;
+      background: #2e7d32;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      z-index: 10;
+    }
+    .toast.error { background: #c62828; }
+    .toast.hidden { display: none; }
+    .versionInfo {
+      position: fixed;
+      left: 20px;
+      bottom: 16px;
+      z-index: 5;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.85;
+      user-select: none;
+      pointer-events: none;
+    }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 340px;
+      max-width: calc(100vw - 40px);
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    dialog h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    .vaultError { color: var(--danger); margin: 8px 0 0; }
+    @media (max-width: 640px) {
+      body { padding: 22px 14px 44px; }
+      .pageHeader { align-items: flex-start; }
+      .headerActions { width: 100%; }
+      .brandIcon { width: 42px; height: 42px; border-radius: 10px; }
+      .section { padding: 15px 14px; border-radius: 10px; }
+      .row { flex-wrap: wrap; }
+      .row select { flex-basis: 100%; }
+      button, input, select { min-height: 42px; }
+      .iconButton { width: 42px; height: 42px; }
+      .versionInfo { left: 14px; bottom: 10px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Mage - Age Verschlüsselung</h1>
+  <header class="pageHeader">
+    <div class="brand">
+      <img src="favicon.png" alt="" class="brandIcon">
+      <h1>Mage - Age Verschlüsselung</h1>
+    </div>
+    <div class="headerActions">
+      <button id="changeVaultPassword" type="button" title="Vault-Passwort ändern" hidden>🔑 Passwort</button>
+      <button id="lockVault" type="button" title="Vault sperren" hidden>🔒 Sperren</button>
+      <button id="themeToggle" class="themeToggle" type="button" title="Design wechseln" aria-label="Design wechseln">🌙 Dunkelmodus</button>
+    </div>
+  </header>
 
   <div class="section">
     <h2>Verschlüsseln</h2>
@@ -57,6 +241,7 @@
     <br>
     <div class="row">
       <select id="ownPublicKeys"></select>
+      <button id="exportOwnKey" title="Ausgewählten eigenen Schlüssel exportieren">Exportieren</button>
       <button id="deleteOwnKey" class="iconButton" title="Ausgewählten Schlüssel löschen">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAARklEQVR4nGNgGAUEACMB+f+UmsNCSOcJAvIW5NpMLR8wUmAoUWaykBMspAQXEwONAdOoBYTAaBARBKNBRBDQvCwaBSMAAABFvAYh0JyEsQAAAABJRU5ErkJggg==" alt="Löschen" width="24" height="24" />
       </button>
@@ -72,11 +257,72 @@
     <br>
     <div class="row">
       <select id="foreignKeys"></select>
+      <button id="exportForeignKey" title="Ausgewählten fremden Schlüssel exportieren">Exportieren</button>
       <button id="deleteForeignKey" class="iconButton" title="Ausgewählten Schlüssel löschen">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAARklEQVR4nGNgGAUEACMB+f+UmsNCSOcJAvIW5NpMLR8wUmAoUWaykBMspAQXEwONAdOoBYTAaBARBKNBRBDQvCwaBSMAAABFvAYh0JyEsQAAAABJRU5ErkJggg==" alt="Löschen" width="24" height="24" />
       </button>
     </div>
   </div>
+
+  <div class="section">
+    <h2>Import &amp; Export</h2>
+    <p class="hint">
+      Exportiere den gesamten Vault oder einen einzelnen Schlüssel – optional mit Passwort
+      als AGE-verschlüsselte Datei. Ohne Passwort wird der Export unverschlüsselt gespeichert.
+      Beim Import werden Vaults und einzelne Schlüssel automatisch erkannt. Das hier
+      gesetzte Passwort ist unabhängig vom Vault-Passwort und gilt nur für Export- und
+      Importdateien.
+    </p>
+
+    <label for="backupPassword">Passwort (optional, für Export und Import)</label>
+    <input type="password" id="backupPassword" placeholder="Passwort" autocomplete="new-password">
+
+    <div class="row wrap">
+      <button id="exportVault">Vault exportieren</button>
+      <button id="importFileButton">Vault oder Schlüssel importieren…</button>
+      <input type="file" id="importFile" accept=".json,.age,.txt,.mage" hidden>
+    </div>
+
+    <details>
+      <summary>Stattdessen Text einfügen</summary>
+      <textarea id="importText" placeholder="Vault- oder Schlüssel-Export hier einfügen"></textarea>
+      <button id="importTextButton">Aus Text importieren</button>
+    </details>
+  </div>
+
+  <dialog id="vaultDialog">
+    <h2 id="vaultDialogTitle">Vault entsperren</h2>
+    <p id="vaultDialogText" class="hint"></p>
+    <div id="vaultCurrentFields">
+      <label for="vaultPassword" id="vaultCurrentLabel">Passwort</label>
+      <input type="password" id="vaultPassword" autocomplete="current-password">
+    </div>
+    <div id="vaultSetupFields" hidden>
+      <label for="vaultPasswordNew">Neues Passwort</label>
+      <input type="password" id="vaultPasswordNew" autocomplete="new-password">
+      <label for="vaultPasswordConfirm">Passwort wiederholen</label>
+      <input type="password" id="vaultPasswordConfirm" autocomplete="new-password">
+      <p class="hint" id="vaultNewHint">Das neue Passwort schützt den lokalen Vault und kann nicht wiederhergestellt werden.</p>
+    </div>
+    <p id="vaultError" class="vaultError" hidden></p>
+    <div class="row">
+      <button id="vaultSubmit" type="button">Entsperren</button>
+      <button id="vaultCancel" type="button" hidden>Abbrechen</button>
+    </div>
+  </dialog>
+
+  <dialog id="importPasswordDialog">
+    <h2>Passwort erforderlich</h2>
+    <p>Diese Datei ist mit einem Passwort geschützt.</p>
+    <input type="password" id="importPasswordPrompt" placeholder="Passwort" autocomplete="off">
+    <div class="row">
+      <button id="importPasswordOk">OK</button>
+      <button id="importPasswordCancel">Abbrechen</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="versionInfo" class="versionInfo">Mage v1.7</div>
 
   <script type="module" src="page.js"></script>
 </body>
